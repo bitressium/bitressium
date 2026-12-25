@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import BriefForm from '../components/BriefForm';
+import { site } from '../site';
+
+const testKey = '1x00000000000000000000AA';
+---
+
+<Base title="Start a brief" description="Answer a few questions about the system you need and get a reply within 2 working days.">
+  <script is:inline slot="head">
+    // Show one step at a time from the first paint. If the form never starts, fall back to the full form.
+    document.documentElement.classList.add('js');
+    setTimeout(function () {
+      if (!document.querySelector('.brief[data-ready], .brief-sent')) document.documentElement.classList.remove('js');
+    }, 6000);
+  </script>
+  <div class="page-grid wrap">
+    <div>
+      <h1>Tell us what you need</h1>
+      <p class="intro">Six short steps. Skip anything marked optional if you don’t know yet.</p>
+      <div class="next">
+        <h2>What happens next</h2>
+        <p>You get a reply within 2 working days, with questions or a straight answer. It comes from the engineer who would do the work.</p>
+        <p>Rather write? <a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p>Your answers are used only to reply to you. <a href="/privacy">Privacy</a></p>
+      </div>
+    </div>
+    <BriefForm client:load email={site.email} turnstileKey={site.turnstileSiteKey ?? testKey} />
+  </div>
+</Base>
+
+<style>
+  .next { max-width: 34ch; margin-top: clamp(2rem, 5vw, 4rem); }
+  .next h2 { font-size: 1.25rem; }
+  .next p { margin-top: 0.6rem; color: var(--ink-soft); }
+  @media (max-width: 60rem) { .next { display: none; } }
+</style>

@@ -1,0 +1,24 @@
+---
+// A project screenshot: the desktop view, or the phone view on small screens where it stays readable.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props { data: CollectionEntry<'work'>['data']; sizes: string; class?: string; eager?: boolean; [scope: `data-astro-${string}`]: unknown }
+const { data, sizes, class: className, eager = false, ...scope } = Astro.props; // scope: lets the page style this element
+const loading = eager ? 'eager' : 'lazy';
+---
+
+<div class:list={['shot', className]} {...scope}>
+  {data.screenshot && <Image src={data.screenshot} alt={data.screenshotAlt ?? ''} widths={[640, 960, 1440, 2160]} sizes={sizes} loading={loading} class="wide" />}
+  {data.phoneScreenshot && <Image src={data.phoneScreenshot} alt={data.phoneScreenshotAlt} widths={[390, 780]} sizes="90vw" loading="lazy" class="phone" />}
+</div>
+
+<style>
+  .shot { overflow: hidden; aspect-ratio: 16 / 10; }
+  .shot :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+  .shot :global(.phone) { display: none; }
+  @media (max-width: 36rem) {
+    .shot { aspect-ratio: 5 / 4; }
+    .shot :global(.wide) { display: none; }
+    .shot :global(.phone) { display: block; }
+  }
+</style>

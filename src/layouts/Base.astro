@@ -1,0 +1,62 @@
+---
+import '@fontsource-variable/noto-serif';
+import '@fontsource-variable/public-sans';
+import '../styles/global.css';
+import Mark from '../components/Mark.astro';
+import Missing from '../components/Missing.astro';
+import { site } from '../site';
+
+interface Props { title?: string; description?: string; noindex?: boolean }
+const { title, description = site.description, noindex = false } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : `${site.name}: ${site.tagline.replace(/\.$/, '')}`;
+const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/', Astro.site);
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/share.png', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="brand" href="/" aria-label="Bitressium home">
+        <Mark class="brand-mark" />
+        <span class="wordmark">Bitressium</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="/#work">Work</a>
+        <a href="/about">About</a>
+        <a class="nav-start" href="/start">Start a brief</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>© {year} {site.name}</p>
+        <ul>
+          <li><a href="/#work">Work</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li>{site.phone ? <a href={`tel:${site.phone.replace(/[^+\d]/g, '')}`}>{site.phone}</a> : <Missing what="mobile number" />}</li>
+          <li><a href="/privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

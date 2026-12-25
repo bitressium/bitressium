@@ -1,34 +1,40 @@
 {
   "name": "bitressium",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro build && wrangler dev",
+    "check": "astro check",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "launch-check": "node scripts/launch-check.mjs",
+    "test": "vitest run",
+    "deploy": "npm run check && npm run lint && npm test && npm run build && npm run launch-check && wrangler deploy"
   },
   "dependencies": {
-    "bootstrap": "^5.3.8",
-    "bootstrap-icons": "^1.13.1",
-    "motion": "^12.23.22",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1",
-    "sass": "^1.93.2"
+    "@astrojs/react": "^7.1.11",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/noto-serif": "^5.3.1",
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "astro": "^7.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@eslint/js": "^9.36.0",
-    "@types/node": "^24.6.0",
-    "@types/react": "^19.1.16",
-    "@types/react-dom": "^19.1.9",
-    "@vitejs/plugin-react": "^5.0.4",
-    "eslint": "^9.36.0",
-    "eslint-plugin-react-hooks": "^5.2.0",
-    "eslint-plugin-react-refresh": "^0.4.22",
-    "globals": "^16.4.0",
-    "typescript": "~5.9.3",
-    "typescript-eslint": "^8.45.0",
-    "vite": "^7.1.7"
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "typescript": "^6.0.0",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }

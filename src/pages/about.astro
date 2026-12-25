@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Missing from '../components/Missing.astro';
+import { site } from '../site';
+---
+
+<Base title="About" description="Bitressium is one engineer who designs, builds and supports software systems.">
+  <div class="page-grid wrap">
+    <div>
+      <h1>One engineer, start to finish</h1>
+      <p class="intro">Bitressium designs, builds and supports software systems. All of it is done by one person.</p>
+    </div>
+    <div class="prose">
+      <h2>{site.founder.name ?? <Missing what="founder’s full name" />}</h2>
+      {site.founder.background ? <p>{site.founder.background}</p> : <p><Missing what="a few lines of background" /></p>}
+
+      <h2>What that means for you</h2>
+      <p>The person who reads your brief is the person who writes the code. There’s no handover from sales to a project manager to a developer.</p>
+      <p>It also has limits. If a project is too big for one person, or needs a skill Bitressium doesn’t have, you’ll be told that in the first reply.</p>
+
+      <h2>What gets built</h2>
+      <p>Record systems, websites, dashboards, and bots, often connected so they share the same information. <a href="/#work">See the work</a>.</p>
+
+      <p class="page-action"><a class="button" href="/start">Start a brief</a> <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+  </div>
+</Base>

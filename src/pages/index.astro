@@ -1,0 +1,163 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Carousel from '../components/Carousel.astro';
+import Missing from '../components/Missing.astro';
+import Shot from '../components/Shot.astro';
+import { site } from '../site';
+
+const work = (await getCollection('work', ({ data }) => data.published)).sort((a, b) => a.data.order - b.data.order);
+const project = (id: string) => {
+  const found = work.find((w) => w.id === id);
+  if (!found) throw new Error(`The homepage mentions "${id}", which isn’t published in src/content/work.`);
+  return found;
+};
+const host = (url: string) => new URL(url).hostname.replace('www.', '');
+
+// Front one first. The second shows on its right and the last on its left.
+const screens = ['1625-autolab', 'ispsc-tagudin', 'chopaeng'].map(project);
+
+// Rows of three. One or two left over become rows of two large ones at the top, so every row is full.
+const large = [0, 4, 2][work.length % 3];
+
+const needs = [
+  { need: 'Take bookings online', text: 'Customers see services and prices, then request a time themselves.', examples: ['1625-autolab'] },
+  { need: 'Replace paper records', text: 'Customers, bookings and stock stay in one place, with a log of what was changed.', examples: ['1625-autolab'] },
+  { need: 'Answer common questions once', text: 'Requirements, schedules and steps go on a site people can check from a phone.', examples: ['ispsc-tagudin'] },
+  { need: 'Run an online community', text: 'A website, chat bots and a staff dashboard work from the same information.', examples: ['chopaeng'] },
+].map((n) => ({ ...n, examples: n.examples.map(project) }));
+
+const steps = [
+  { title: 'You send a brief', text: 'A few questions about the problem, who has it, and when you need it solved. Plain words are enough.' },
+  { title: 'You get a reply within 2 working days', text: 'Either questions, or a straight answer if this isn’t the right fit.' },
+  { title: 'You approve a written scope and price', text: 'What will be built, what it costs, and what it leaves out. Nothing starts before you agree to it.' },
+  { title: 'You see it working while it’s being built', text: 'You try real versions along the way, so changes happen while they’re still cheap.' },
+  { title: 'It’s set up, and your team is shown how to use it', text: 'Support afterwards comes from the same person who built it.' },
+];
+---
+
+<Base>
+  <section class="hero panel">
+    <h1>{site.tagline}</h1>
+    <p class="lead">Custom software for shops, schools, public offices and online communities, built and supported by one engineer.</p>
+    <div class="actions">
+      <a class="button button-main" href="/start">Tell us what you need</a>
+      <a class="button button-line" href="#work">See the work</a>
+    </div>
+    <p class="promise">You get a reply within 2 working days.</p>
+    <div class="screens"><Carousel projects={screens} /></div>
+  </section>
+
+  <section class="needs split wrap">
+    <div>
+      <h2>What do you need?</h2>
+      <p>If yours isn’t here, describe it in your own words. You don’t need a specification.</p>
+      <p><a class="button" href="/start">Start a brief</a></p>
+    </div>
+    <ul>
+      {needs.map(({ need, text, examples }) => (
+        <li>
+          <h3>{need}</h3>
+          <p>{text}</p>
+          <p class="example">See {examples.map(({ id, data }, i) => <>{i > 0 && ' or '}<a href={`/work/${id}`}>{data.title}</a></>)}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="work" class="work">
+    <div class="wrap">
+      <h2>Selected work</h2>
+      <ul>
+        {work.map(({ id, data }, i) => (
+          <li class:list={{ large: i < large }}>
+            <Shot data={data} sizes={i < large ? '(min-width: 60rem) 37rem, 90vw' : '(min-width: 60rem) 25rem, 90vw'} class="tile" />
+            <h3><a href={`/work/${id}`}>{data.title}</a></h3>
+            <p>{data.headline}</p>
+            {data.url ? <a class="live" href={data.url}>{host(data.url)}</a> : data.factsSource && <p class="note">{data.factsSource}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="process split wrap">
+    <h2>How a project runs</h2>
+    <ol>{steps.map((s) => <li><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
+  </section>
+
+  <section class="close panel">
+    <div class="split">
+      <h2>You talk to the person who builds it</h2>
+      <div>
+        <p>Bitressium is one engineer. The person who reads your brief also writes the code, sets it up, and supports it afterwards.</p>
+        <p class="name">{site.founder.name ?? <Missing what="founder’s full name" />}</p>
+        {site.founder.background ? <p>{site.founder.background}</p> : <Missing what="a few lines of background" />}
+        <p class="contact"><a class="button button-main" href="/start">Start a brief</a> <a href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { overflow: hidden; padding-block: clamp(2.75rem, 7vh, 4.75rem) 0; text-align: center; }
+  h1 { max-width: 23ch; margin-inline: auto; font-size: clamp(2.35rem, 5.4vw, 4.75rem); line-height: 1.07; letter-spacing: -0.027em; }
+  .lead { max-width: 50ch; margin: 1.3rem auto 0; font-size: clamp(1.1rem, 1.5vw, 1.25rem); color: #d9daf0; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.9rem; }
+  .promise { margin-top: 0.9rem; font-size: 0.9375rem; color: #b9bbe0; }
+  .screens { max-width: 84rem; margin: clamp(2rem, 5vh, 3.25rem) auto 0; }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 2.5rem clamp(2.5rem, 6vw, 6rem); align-items: start; padding-block: var(--section); }
+
+  .needs > div p { max-width: 34ch; margin-top: 1rem; }
+  .needs > div p + p { margin-top: 1.5rem; }
+  .needs ul { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 3.5vw, 3rem) clamp(2rem, 4vw, 3.5rem); }
+  .needs li { display: flex; flex-direction: column; padding-top: 1.25rem; border-top: 1.5px solid var(--line); }
+  .needs h3 { font-size: 1.4rem; line-height: 1.3; }
+  .needs li p { margin-top: 0.4rem; color: var(--ink-soft); }
+  .needs li .example { margin-top: auto; padding-top: 0.75rem; color: var(--ink); font-weight: 600; }
+
+  .work { background: var(--mist); padding-block: var(--section); }
+  .work ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(2.5rem, 4.5vw, 3.75rem) clamp(1.5rem, 2.5vw, 2.25rem); margin-top: clamp(1.75rem, 3vw, 2.5rem); }
+  .work li { position: relative; grid-column: span 2; }
+  .work .large { grid-column: span 3; }
+  .work .tile { border-radius: 0.8rem; box-shadow: 0 0 0 1px var(--line); transition: box-shadow 0.2s, transform 0.2s; }
+  .work li:hover .tile { box-shadow: 0 0 0 1px var(--line), 0 14px 34px rgb(32 33 79 / 0.2); transform: translateY(-3px); }
+  .work h3 { margin-top: 1.1rem; font-size: 1.35rem; line-height: 1.3; }
+  .work .large h3 { font-size: clamp(1.35rem, 2.1vw, 1.75rem); }
+  .work .large p { font-size: 1.125rem; }
+  .work h3 a { text-decoration: none; }
+  /* The whole project is the link; the live address stays clickable on top. */
+  .work h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 0.8rem; }
+  .work h3 a:focus-visible { outline: none; box-shadow: none; }
+  .work h3 a:focus-visible::after { outline: 3px solid var(--bit); outline-offset: 5px; box-shadow: 0 0 0 5px var(--ink); }
+  .work li:hover h3 a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .work li p { margin-top: 0.25rem; color: var(--ink-soft); text-wrap: balance; }
+  .work li .note { font-size: 0.9375rem; }
+  .live { position: relative; z-index: 1; display: inline-block; margin-top: 0.4rem; font-weight: 600; }
+
+  .process ol { counter-reset: s; display: grid; gap: 2rem; }
+  .process li { counter-increment: s; display: grid; grid-template-columns: 3.5rem 1fr; }
+  .process li::before { content: counter(s); grid-row: span 2; display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 600; }
+  .process h3 { padding-top: 0.2rem; font-size: 1.3rem; line-height: 1.4; }
+  .process li p { max-width: 54ch; margin-top: 0.2rem; color: var(--ink-soft); }
+
+  .close .split { max-width: calc(82rem - 2 * var(--gutter)); margin-inline: auto; padding-block: clamp(2.75rem, 6vw, 5.5rem); }
+  .close p { max-width: 56ch; margin-top: 1.1rem; font-size: 1.125rem; }
+  .close p:first-child { margin-top: 0.3rem; }
+  .close .name { margin-top: 1.75rem; font-weight: 700; }
+  .close .name + p { margin-top: 0.3rem; }
+  .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+  .close .contact { margin-top: 2rem; }
+
+  @media (min-width: 36.01rem) { .work .tile { aspect-ratio: 16 / 9; } }
+  @media (max-width: 60rem) {
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .work li:nth-child(n) { grid-column: span 3; }
+    .work li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 36rem) {
+    .needs ul { grid-template-columns: minmax(0, 1fr); }
+    .work li:nth-child(n) { grid-column: 1 / -1; }
+    }
+</style>

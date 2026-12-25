@@ -1,73 +1,43 @@
-# React + TypeScript + Vite
+# bitressium.com
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The Bitressium company website. Static pages built with Astro, and one small Cloudflare Worker that emails briefs.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Needs Node 22.23.4 or newer (see `.nvmrc`).
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+cp .dev.vars.example .dev.vars
+npm run dev       # pages only, with live reload
+npm run preview   # the built site plus the Worker, so the brief can be sent. Emails are saved locally, not delivered.
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+| Command | What it does |
+| --- | --- |
+| `npm test` | Tests for the Worker that receives briefs |
+| `npm run check` / `npm run lint` | Types and code style |
+| `npm run launch-check` | Fails if the built site has missing details, broken links or placeholders |
+| `npm run deploy` | Runs all of the above, then deploys |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Where things are
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+| To change | Edit |
+| --- | --- |
+| Email, phone, founder, Turnstile site key | `src/site.ts` |
+| Work shown on the site | `src/content/work/*.md`. `published: false` keeps an entry off the site, and anything under `pending` blocks launch |
+| Made-up data for screenshots | `demo/`, one folder per product |
+| The brief's questions and rules | `src/brief.ts` |
+| How briefs are received and emailed | `worker/index.ts` |
+| The share image | `brand/share.html`, rendered to `public/share.png` at 1200×630 |
+
+A null value in `src/site.ts` shows a "Still needed" box on the site and stops a deploy.
+
+## First deploy
+
+1. In Cloudflare, turn on Email Routing for bitressium.com, forward `hello@` to your inbox, and verify that inbox.
+2. Create a Turnstile widget for bitressium.com. Put its site key in `src/site.ts`.
+3. Run `npx wrangler login`, then `npx wrangler secret put TURNSTILE_SECRET` and `npx wrangler secret put BRIEF_INBOX` (the verified inbox).
+4. Run `npm run deploy`, then send a real brief from the live site and reply to it.
+
+This repository is public. Never commit the inbox address or the Turnstile secret.

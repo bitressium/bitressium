@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Missing from '../components/Missing.astro';
+import { site } from '../site';
+---
+
+<Base title="Privacy" description="What this website collects when you send a brief, why, and how to have it removed.">
+  <div class="page wrap prose">
+    <h1>Privacy</h1>
+    <p class="intro">This site collects what you type into the brief, and uses it to reply to you. It has no advertising or analytics.</p>
+
+    <h2>What’s collected</h2>
+    <p>When you send a brief: your name and email address, your organization’s name and your phone number if you give them, the kind of organization it is, and your answers about the project.</p>
+    <p>To keep spam out, Cloudflare Turnstile checks that you’re a person. It looks at technical details such as your IP address and browser. Your IP address is also used briefly to limit how many briefs one connection can send.</p>
+
+    <h2>What it’s used for</h2>
+    <p>To answer your brief and, if you go ahead, to prepare your project. It isn’t sold, or used to send you marketing.</p>
+
+    <h2>Who handles it</h2>
+    <p>The site runs on Cloudflare, which passes your brief to Bitressium’s email inbox. The email provider that hosts that inbox stores it. These companies may process it outside the Philippines.</p>
+
+    <h2>How long it’s kept</h2>
+    <p>{site.briefRetention ? `Briefs that don’t become projects are deleted after ${site.briefRetention}.` : <Missing what="how long briefs are kept" />}</p>
+
+    <h2>Your rights</h2>
+    <p>Under the Philippine Data Privacy Act of 2012, you can ask to see the information held about you, correct it, object to its use, or have it deleted. Write to <a href={`mailto:${site.email}`}>{site.email}</a>. If you’re not satisfied with the answer, you can complain to the <a href="https://privacy.gov.ph">National Privacy Commission</a>.</p>
+
+    <h2>Who is responsible</h2>
+    <p>Bitressium, run by {site.founder.name ?? <Missing what="founder’s full name" />}.</p>
+    <p class="updated">Last updated 25 December 2026.</p>
+  </div>
+</Base>
+
+<style>
+  .updated { color: var(--ink-soft); }
+</style>

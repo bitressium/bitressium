@@ -1,0 +1,156 @@
+---
+// The hero screenshots: one project in front, one on each side, the rest waiting behind.
+// Without JavaScript it's a still picture of the first three, and each one links to its project.
+import type { CollectionEntry } from 'astro:content';
+import Shot from './Shot.astro';
+interface Props { projects: CollectionEntry<'work'>[] } // the front one first, then the order they follow in
+const { projects } = Astro.props;
+const place = (i: number) => (i === 0 ? 'front' : i === 1 ? 'right' : i === projects.length - 1 ? 'left' : i === 2 ? 'after' : 'before');
+---
+
+<div class="carousel" role="region" aria-roledescription="carousel" aria-label="Projects">
+  {projects.map(({ id, data }, i) => (
+    <a class="slide" href={`/work/${id}`} data-place={place(i)} data-title={data.title} aria-label={`${data.title}: ${data.headline}`} draggable="false">
+      <Shot data={data} sizes="(min-width: 60rem) 52rem, 70vw" class="picture" eager={place(i) === 'front' || place(i) === 'left' || place(i) === 'right'} />
+    </a>
+  ))}
+  <button class="arrow previous" type="button" aria-label="Previous project" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  </button>
+  <button class="arrow next" type="button" aria-label="Next project" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+  </button>
+  <div class="now" hidden>
+    <button class="toggle" type="button" aria-label="Stop changing projects">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14" /><path class="play" d="M8 5l11 7-11 7z" /></svg>
+    </button>
+    <span class="title">{projects[0].data.title}</span>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.carousel')!;
+  const slides = [...root.querySelectorAll<HTMLAnchorElement>('.slide')];
+  const title = root.querySelector<HTMLElement>('.title')!;
+  const toggle = root.querySelector<HTMLButtonElement>('.toggle')!;
+  const EVERY = 5000;
+
+  let front = 0;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let onScreen = true;
+  let timer = 0;
+  let startX: number | null = null; // where a finger went down, while it's still down
+  let swiped = false;
+
+  function show(index: number) {
+    front = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => {
+      const ahead = (i - front + slides.length) % slides.length;
+      const place = ahead === 0 ? 'front' : ahead === 1 ? 'right' : ahead === slides.length - 1 ? 'left' : ahead === 2 ? 'after' : 'before';
+      slide.dataset.place = place;
+      // Only the front project is a link; the side ones just come forward when clicked.
+      slide.tabIndex = place === 'front' ? 0 : -1;
+      slide.setAttribute('aria-hidden', String(place !== 'front'));
+    });
+    title.textContent = slides[front].dataset.title!;
+  }
+
+  // Waits while someone is looking at a picture or swiping, or can't see the carousel at all.
+  const busy = () => document.hidden || !onScreen || startX !== null || slides.some((s) => s.matches(':hover, :focus-visible'));
+  function wait() {
+    clearTimeout(timer);
+    if (playing && document.readyState === 'complete') timer = window.setTimeout(() => { if (!busy()) show(front + 1); wait(); }, EVERY);
+  }
+  function play(on: boolean) {
+    playing = on;
+    root.toggleAttribute('data-playing', on);
+    toggle.setAttribute('aria-label', on ? 'Stop changing projects' : 'Change projects automatically');
+    title.setAttribute('aria-live', on ? 'off' : 'polite'); // read names aloud only when the visitor is choosing
+    wait();
+  }
+  // Once the visitor picks a project, it stays until they move it or press play.
+  function choose(index: number) { play(false); show(index); }
+
+  root.querySelector('.previous')!.addEventListener('click', () => choose(front - 1));
+  root.querySelector('.next')!.addEventListener('click', () => choose(front + 1));
+  toggle.addEventListener('click', () => play(!playing));
+
+  root.addEventListener('pointerdown', (e) => { swiped = false; startX = e.pointerType === 'mouse' ? null : e.clientX; });
+  root.addEventListener('pointercancel', () => { startX = null; });
+  root.addEventListener('pointerup', (e) => {
+    const moved = startX === null ? 0 : e.clientX - startX;
+    startX = null;
+    if (Math.abs(moved) < 40) return;
+    swiped = true;
+    choose(front + (moved < 0 ? 1 : -1));
+  });
+  slides.forEach((slide, i) => {
+    slide.addEventListener('click', (e) => {
+      if (swiped) { e.preventDefault(); swiped = false; return; }
+      if (i !== front) { e.preventDefault(); choose(i); }
+    });
+    slide.addEventListener('pointerleave', wait);
+  });
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }, { threshold: 0.3 }).observe(root);
+
+  root.querySelectorAll<HTMLElement>('[hidden]').forEach((el) => { el.hidden = false; });
+  show(0);
+  play(playing);
+  addEventListener('load', wait); // on a slow connection, start counting once the pictures are there
+</script>
+
+<style>
+  .carousel { position: relative; display: grid; justify-items: center; align-items: end; touch-action: pan-y; }
+
+  /* Every picture is the same size and in the same spot; only its place moves and shrinks it. */
+  .slide {
+    --size: 0.87;
+    grid-area: 1 / 1;
+    width: 62.5%;
+    overflow: hidden;
+    border-radius: 0.8rem 0.8rem 0 0;
+    background: #2f316b;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22), 0 0 60px rgb(0 0 0 / 0.45);
+    transform-origin: 50% 100%;
+    transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.5s, visibility 0.7s;
+    user-select: none;
+  }
+  .slide .picture { aspect-ratio: 2160 / 1120; } /* the widest screenshots, so none loses its right edge */
+  .slide[data-place='front'] { z-index: 3; }
+  .slide[data-place='left'] { z-index: 2; transform: translateX(calc(var(--size) * 50% - 80%)) scale(var(--size)); }
+  .slide[data-place='right'] { z-index: 2; transform: translateX(calc(80% - var(--size) * 50%)) scale(var(--size)); }
+  .slide[data-place='before'], .slide[data-place='after'] { z-index: 1; opacity: 0; visibility: hidden; transform: scale(0.75); }
+  .slide[data-place='before'] { transform: translateX(-20%) scale(0.75); }
+  .slide[data-place='after'] { transform: translateX(20%) scale(0.75); }
+
+  .arrow, .now { position: absolute; z-index: 4; }
+  .arrow, .toggle { display: grid; place-items: center; padding: 0; border: 0; color: inherit; cursor: pointer; }
+  .arrow[hidden], .now[hidden] { display: none; }
+  .arrow { top: 50%; width: 3rem; height: 3rem; margin: -1.5rem; border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 0 4px 18px rgb(0 0 0 / 0.4); transition: background 0.2s; }
+  .arrow:hover { background: var(--bit); }
+  .previous { left: 18.75%; }
+  .next { right: 18.75%; }
+  .now { bottom: 1.1rem; display: flex; align-items: center; min-width: 11.5rem; border-radius: 2rem; background: var(--ink); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35), 0 4px 18px rgb(0 0 0 / 0.4); font-size: 0.9375rem; font-weight: 600; }
+  .toggle { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: none; }
+  .toggle:hover { color: var(--bit); }
+  .title { flex: 1; padding-right: 1.25rem; text-align: center; white-space: nowrap; }
+  svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+  .toggle svg { width: 1.1rem; }
+  .play { fill: currentColor; }
+  .carousel[data-playing] .play, .carousel:not([data-playing]) .pause { display: none; }
+
+  @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    /* "translate" adds to each picture's place instead of replacing it. */
+    .slide { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    .slide:not(:first-child) { animation-delay: 0.15s; }
+  }
+  @keyframes rise { from { translate: 0 5rem; opacity: 0; } }
+
+  @media (max-width: 36rem) {
+    .slide { --size: 0.8; }
+    .slide .picture { aspect-ratio: 3 / 3.9; }
+    .arrow { width: 2.75rem; height: 2.75rem; margin: -1.375rem; }
+    .now { min-width: 10rem; bottom: 0.75rem; }
+  }
+</style>

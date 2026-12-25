@@ -1,0 +1,3 @@
+# Copy to .dev.vars for local use. These are Cloudflare's public test values.
+BRIEF_INBOX=inbox@example.com
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA

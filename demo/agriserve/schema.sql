@@ -1,0 +1,13 @@
+DROP DATABASE IF EXISTS agriserve_demo; CREATE DATABASE agriserve_demo CHARACTER SET utf8mb4; USE agriserve_demo;
+CREATE TABLE users (user_id INT AUTO_INCREMENT PRIMARY KEY, username VARCHAR(80) UNIQUE, password VARCHAR(255));
+CREATE TABLE user_details (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT, firstname VARCHAR(80), lastname VARCHAR(80));
+CREATE TABLE farmer_info (farmer_id INT AUTO_INCREMENT PRIMARY KEY, firstname VARCHAR(80), middlename VARCHAR(80), surname VARCHAR(80), extension_name VARCHAR(20), address VARCHAR(255), sex VARCHAR(10), mobile_number VARCHAR(30), date_of_birth DATE, place_of_birth VARCHAR(160), religion VARCHAR(80), civil_status VARCHAR(30), highest_formal_education VARCHAR(60), mother_maiden_name VARCHAR(160), spouse_name VARCHAR(160), is_pwd VARCHAR(5), is_4ps VARCHAR(5), is_ip VARCHAR(5), indigenous_group VARCHAR(80), has_government_id VARCHAR(5), government_id_type VARCHAR(80), government_id_number VARCHAR(80), is_associated VARCHAR(5), association_name VARCHAR(160), is_household_head VARCHAR(5), household_owner VARCHAR(160), household_head_name VARCHAR(160), household_head_relationship VARCHAR(80), living_household_members INT, no_of_female INT, no_of_male INT, emergency_contact_name VARCHAR(160), emergency_contact_number VARCHAR(30), profile_image VARCHAR(255));
+CREATE TABLE farmer_land_info (farmer_land_id INT AUTO_INCREMENT PRIMARY KEY, farmer_id INT, land_area DECIMAL(8,2), location VARCHAR(160), agrarian_reform_beneficiary TINYINT, ownership_type VARCHAR(40), within_ancestral_domain TINYINT, ownership_document_number VARCHAR(80));
+CREATE TABLE crops (crop_id INT AUTO_INCREMENT PRIMARY KEY, crop_name VARCHAR(80));
+CREATE TABLE farm_type (farm_type_id INT AUTO_INCREMENT PRIMARY KEY, farm_type VARCHAR(80));
+CREATE TABLE ownership_document_type (ownership_document_type_id INT AUTO_INCREMENT PRIMARY KEY, document_type VARCHAR(120));
+CREATE TABLE cultivated_plants (cultivated_plants_id INT AUTO_INCREMENT PRIMARY KEY, land_id INT, crop_id INT, size VARCHAR(20), farm_type INT);
+CREATE TABLE agri_assistance (agri_assistance_id INT AUTO_INCREMENT PRIMARY KEY, farmer_id INT, farm_assistance VARCHAR(255));
+CREATE TABLE agri_adversity (agri_adversity_id INT AUTO_INCREMENT PRIMARY KEY, farmer_id INT, commodity VARCHAR(120), areas_affected VARCHAR(60), typhoon VARCHAR(80), date DATE);
+CREATE TABLE typhoon_report (typhoon_id INT AUTO_INCREMENT PRIMARY KEY, typhoon_name VARCHAR(80), typhoon_in DATE, typhoon_out DATE);
+CREATE TABLE typhoon_details (id INT AUTO_INCREMENT PRIMARY KEY, typhoon_id INT, barangay VARCHAR(80), affected_farmers INT, area_affected DECIMAL(8,2));

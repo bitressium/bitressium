@@ -1,0 +1,56 @@
+/* `.js` is set on <html> before first paint (see src/pages/start.astro). Without it, every step shows. */
+.brief { max-width: 40rem; }
+.brief h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+.brief :is(h1, h2):focus { outline: none; box-shadow: none; }
+.progress { margin-bottom: 0.5rem; color: var(--ink-soft); font-weight: 500; }
+html:not(.js) .progress, .js .when-plain, html:not(.js) .when-stepped { display: none; }
+.js .step:not([data-active]) { display: none; }
+
+.step { min-width: 0; margin: 0; padding: 0; border: 0; }
+html:not(.js) .step + .step { margin-top: 3.5rem; }
+.step legend { padding: 0; }
+.field { margin-top: 2rem; }
+.label { display: block; font-weight: 600; font-size: 1.125rem; }
+.hint { margin-top: 0.2rem; color: var(--ink-soft); }
+.step-note { margin-top: 0.75rem; }
+.optional { font-weight: 400; color: var(--ink-soft); }
+
+.choices { display: grid; margin-top: 0.75rem; border: 1.5px solid var(--ink); border-radius: var(--radius); }
+.choice { display: grid; grid-template-columns: auto 1fr; gap: 0.85rem; align-items: start; padding: 0.85rem 1.1rem; cursor: pointer; }
+.choice + .choice { border-top: 1.5px solid var(--line); }
+.choice:first-child { border-radius: 0.5rem 0.5rem 0 0; }
+.choice:last-child { border-radius: 0 0 0.5rem 0.5rem; }
+.choice:hover { background: var(--mist); }
+.choice:has(:checked) { background: var(--ink); color: var(--paper); }
+.choice:has(:focus-visible) { position: relative; outline: 3px solid var(--bit); outline-offset: 2px; }
+.choice input { width: 1.15rem; height: 1.15rem; margin: 0.27rem 0 0; accent-color: var(--bit); }
+.choice input:focus-visible { outline: none; box-shadow: none; }
+.choice small { display: block; font-size: 0.9375rem; }
+
+.brief input:not([type='radio']), .brief textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.8rem 1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.brief textarea { resize: vertical; }
+.brief [aria-invalid='true']:not([type='radio']) { border-color: var(--error); border-width: 2px; }
+.field-error { margin-top: 0.35rem; color: var(--error); font-weight: 600; }
+.trap { position: absolute; left: -100vw; }
+.spam-check { min-height: 4.1rem; margin-top: 2rem; }
+html:not(.js) .spam-check { display: none; }
+.failure p { margin-top: 1.5rem; padding: 1rem 1.1rem; border: 2px solid var(--error); border-radius: var(--radius); }
+
+.actions { display: flex; align-items: center; gap: 1.75rem; margin-top: 2rem; }
+.brief button { font: 600 1.0625rem/1.6 var(--sans); cursor: pointer; border: 0; }
+.brief button:disabled { opacity: 0.6; cursor: progress; }
+.brief .back { padding: 0.85rem 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 0.22em; }
+/* Once a brief is sent, the confirmation is the whole page. */
+.page-grid:has(.brief-sent) > :first-child { display: none; }
+.brief .copy { padding: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 0.22em; }
+.brief-sent p { margin-top: 1rem; font-size: 1.125rem; }
