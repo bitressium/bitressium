@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { budgets, limits, needs, organizations, parseBrief, questions, steps, timelines, writtenAnswers, type Errors, type Field, type Question } from '../brief';
+import { turnstileTestKey } from '../site';
 import './BriefForm.css';
 
 interface Turnstile {
@@ -12,6 +13,44 @@ declare global {
 
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const lastStep = steps.length - 1;
+const fields = steps.flatMap((s) => s.fields);
+const DRAFT = 'brief-draft'; // also cleared by src/pages/start/sent.astro
+
+/** False when the form started so late that start.astro had already switched to the full form. */
+const showsSteps = () => document.documentElement.classList.contains('js');
+
+// A draft lasts only as long as the tab, so a reload doesn't lose it and a shared computer doesn't keep it.
+// Browsers can refuse storage. The form then works as before, without a draft.
+function saveDraft(form: HTMLFormElement, step: number) {
+  const data = new FormData(form);
+  const answers = Object.fromEntries(fields.map((f) => [f, data.get(f)]));
+  try {
+    sessionStorage.setItem(DRAFT, JSON.stringify({ step, answers }));
+  } catch { /* no storage */ }
+}
+
+/** Fills in the fields that are still empty, and returns the step the visitor had reached. */
+function restoreDraft(form: HTMLFormElement): number {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT) ?? 'null') as { step: number; answers: Partial<Record<Field, string>> } | null;
+    if (!draft) return 0;
+    const typed = new FormData(form);
+    for (const field of fields) {
+      const saved = draft.answers[field];
+      const control = form.elements.namedItem(field) as RadioNodeList | HTMLInputElement | null;
+      if (saved && control && !typed.get(field)) control.value = saved;
+    }
+    return steps[draft.step] ? draft.step : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT);
+  } catch { /* no storage */ }
+}
 
 function loadTurnstile(): Promise<Turnstile> {
   return new Promise((resolve, reject) => {
@@ -27,6 +66,7 @@ function loadTurnstile(): Promise<Turnstile> {
 /**
  * Without JavaScript this is one long form that posts to /api/brief.
  * With it, the same form is shown one step at a time and sent in place.
+ * If JavaScript arrives too late for that, it stays one long form.
  */
 export default function BriefForm({ email, turnstileKey }: { email: string; turnstileKey: string }) {
   const form = useRef<HTMLFormElement>(null);
@@ -42,11 +82,18 @@ export default function BriefForm({ email, turnstileKey }: { email: string; turn
   const [sentTo, setSentTo] = useState<string | null>(null);
 
   useEffect(() => {
+    const reached = restoreDraft(form.current!);
     const need = new URLSearchParams(location.search).get('need');
-    const option = form.current?.querySelector<HTMLInputElement>(`input[name="need"][value="${CSS.escape(need ?? '')}"]`);
-    if (option) option.checked = true;
+    const option = form.current!.querySelector<HTMLInputElement>(`input[name="need"][value="${CSS.escape(need ?? '')}"]`);
+    if (option && !answers().get('need')) option.checked = true;
+    if (!showsSteps()) return;
+    setStep(reached);
     setReady(true);
   }, []);
+
+  useEffect(() => {
+    if (ready) saveDraft(form.current!, step);
+  }, [ready, step]);
 
   // Moves focus after a render, so keyboard and screen reader users land on what changed.
   useEffect(() => {
@@ -58,10 +105,11 @@ export default function BriefForm({ email, turnstileKey }: { email: string; turn
   useEffect(() => {
     if (step !== lastStep || widget.current || !check.current) return;
     const el = check.current;
+    const sitekey = ['localhost', '127.0.0.1'].includes(location.hostname) ? turnstileTestKey : turnstileKey;
     const blocked = () => setFailure('The spam check couldn’t load, so this form can’t be sent from your browser.');
     loadTurnstile()
       .then((turnstile) => {
-        widget.current ??= turnstile.render(el, { sitekey: turnstileKey, theme: 'light', 'error-callback': blocked });
+        widget.current ??= turnstile.render(el, { sitekey, theme: 'light', 'error-callback': blocked });
       })
       .catch(blocked);
   }, [step, turnstileKey]);
@@ -93,6 +141,8 @@ export default function BriefForm({ email, turnstileKey }: { email: string; turn
   }
 
   async function submit(event: SyntheticEvent) {
+    // Every step is on screen, so let the browser post the whole form, as it does without JavaScript.
+    if (!showsSteps()) return;
     event.preventDefault();
     if (sending) return;
     const data = answers();
@@ -113,6 +163,7 @@ export default function BriefForm({ email, turnstileKey }: { email: string; turn
       const response = await fetch('/api/brief', { method: 'POST', body: data, headers: { Accept: 'application/json' } });
       const result = (await response.json()) as { ok: boolean; message?: string; errors?: Errors };
       if (result.ok) {
+        clearDraft();
         focusTarget.current = '#sent';
         setSentTo(brief.email);
       } else {
@@ -228,7 +279,7 @@ export default function BriefForm({ email, turnstileKey }: { email: string; turn
   ];
 
   return (
-    <form ref={form} className="brief" method="post" action="/api/brief" noValidate={ready} data-ready={ready || undefined} onSubmit={submit}>
+    <form ref={form} className="brief" method="post" action="/api/brief" noValidate={ready} data-ready={ready || undefined} onInput={() => saveDraft(form.current!, step)} onSubmit={submit}>
       <p className="progress" aria-live="polite">Step {step + 1} of {steps.length}</p>
       {steps.map(({ title }, i) => (
         <fieldset key={title} className="step" data-active={i === step || undefined}>

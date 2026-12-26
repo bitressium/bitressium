@@ -5,6 +5,7 @@ import { site } from '../../site';
 ---
 
 <Base title="Your brief has arrived" noindex>
+  <script is:inline slot="head">try { sessionStorage.removeItem('brief-draft'); } catch {}</script>
   <div class="page wrap">
     <h1>Your brief has arrived</h1>
     <p class="intro">You’ll get a reply by email within 2 working days. If you left something out, write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>

@@ -110,7 +110,7 @@ function emailText(brief: Brief, verified: boolean): string {
     `Phone:         ${brief.phone || 'not given'}`,
     '',
     'Replying to this email replies to them. They were promised a reply within 2 working days.',
-    ...(verified ? [] : ['Sent without JavaScript, so the spam check could not run.']),
+    ...(verified ? [] : ['Sent from the plain form (JavaScript was off or slow to load), so the spam check could not run.']),
   ].join('\n');
 }
 
