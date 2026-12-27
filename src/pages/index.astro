@@ -32,14 +32,14 @@ const steps = [
   { title: 'You get a reply within 2 working days', text: 'Either questions, or a straight answer if this isn’t the right fit.' },
   { title: 'You approve a written scope and price', text: 'What will be built, what it costs, and what it leaves out. Nothing starts before you agree to it.' },
   { title: 'You see it working while it’s being built', text: 'You try real versions along the way, so changes happen while they’re still cheap.' },
-  { title: 'It’s set up, and your team is shown how to use it', text: 'Support afterwards comes from the same person who built it.' },
+  { title: 'It’s set up, and your team is shown how to use it', text: 'Bitressium also supports it afterwards.' },
 ];
 ---
 
 <Base>
   <section class="hero panel">
     <h1>{site.tagline}</h1>
-    <p class="lead">Custom software for shops, schools, public offices and online communities, built and supported by one engineer.</p>
+    <p class="lead">Custom software for shops, schools, public offices and online communities, designed, built and supported by Bitressium.</p>
     <div class="actions">
       <a class="button button-main" href="/start">Tell us what you need</a>
       <a class="button button-line" href="#work">See the work</a>
@@ -88,10 +88,10 @@ const steps = [
 
   <section class="close panel">
     <div class="split">
-      <h2>You talk to the person who builds it</h2>
+      <h2>One company, from brief to support</h2>
       <div>
-        <p>Bitressium is one engineer. The person who reads your brief also writes the code, sets it up, and supports it afterwards.</p>
-        <p class="name">{site.founder.name ?? <Missing what="founder’s full name" />}</p>
+        <p>Bitressium reads your brief, builds the system, sets it up, and supports it afterwards.</p>
+        <p class="name">{site.founder.name ?? <Missing what="founder’s full name" />}, founder</p>
         {site.founder.background ? <p>{site.founder.background}</p> : <Missing what="a few lines of background" />}
         <p class="contact"><a class="button button-main" href="/start">Start a brief</a> <a href={`mailto:${site.email}`}>{site.email}</a></p>
       </div>
